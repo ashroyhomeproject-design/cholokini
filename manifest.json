@@ -1,0 +1,17 @@
+{
+  "name": "চলো কিনি এক ঠিকানায়",
+  "short_name": "চলো কিনি",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08204d",
+  "theme_color": "#08204d",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
