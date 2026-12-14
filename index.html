@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>চলো কিনি এক ঠিকানায় — ব্যয় থেকে আয়</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#08204d">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="memberView">
+  <div class="top-bar">
+    <span><svg class="bd-flag" width="22" height="14" viewBox="0 0 22 14"><rect width="22" height="14" fill="#006a4e"/><circle cx="10" cy="7" r="4.2" fill="#f42a41"/></svg>চলো কিনি এক ঠিকানায় — <span id="topMultText">২.৫</span>x লিমিট ও <span id="topRefPct">৫</span>% রেফার বোনাস!</span>
+    <div><span id="topUserBadge" style="margin-right:8px;">👤 অতিথি</span> <a href="#dashboard">📊 ড্যাশবোর্ড</a> <a href="#admin">🔐 অ্যাডমিন</a></div>
+  </div>
+  <div class="ref-top-banner" id="refTopBanner"></div>
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand"><img src="logo.png" alt="চলো কিনি এক ঠিকানায়" onerror="this.style.display='none';"></a>
+      <div class="search-box"><input type="search" id="searchInput" name="ck_search_box" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="পণ্য বা দোকান খুঁজুন..." oninput="renderProducts()"><button onclick="renderProducts()">খুঁজুন</button></div>
+      <div class="header-actions">
+        <button class="btn btn-gold" onclick="goDashboard('overview')">📊 ড্যাশবোর্ড (৳ <span id="topMainWallet">০</span>)</button>
+        <button class="btn btn-outline" id="authBtn" onclick="openAuthOrLogout()">👤 লগইন / রেজিস্ট্রেশন</button>
+        <button class="btn btn-navy" onclick="openModal('cartModal')">🛒 কার্ট (<span id="cartCount">০</span>)</button>
+        <button class="btn btn-green" id="installAppBtn" onclick="installPWA()">📲 অ্যাপ ডাউনলোড</button>
+      </div>
+    </div>
+    <div class="sub-nav"><div class="sub-nav-inner">
+      <a href="#">হোম</a>
+      <a href="#products-section">মার্চেন্ট পণ্য</a>
+      <a href="#" onclick="goDashboard('recharge');return false;">রিচার্জ ও স্টেটমেন্ট</a>
+      <a href="#" onclick="goDashboard('withdraw');return false;">উইথড্র ও স্টেটমেন্ট</a>
+      <a href="#" onclick="goDashboard('register');return false;">নতুন রেজিস্ট্রেশন</a>
+      <a href="#merchants-section">মার্চেন্ট শপ</a>
+      <a href="#admin">অ্যাডমিন</a>
+    </div></div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>চলো কিনি এক ঠিকানায় — <span>রিচার্জ কার্ডে <span id="heroMultText">২.৫</span> গুণ লিমিট!</span></h1>
+        <p style="color:#cbd5e1; margin-bottom:16px;">মোবাইল নম্বরে অ্যাকাউন্ট খুলে রিচার্জ করুন, স্টেটমেন্ট দেখুন এবং রেফার করে ৫% কমিশন আয় করুন।</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="goDashboard('overview')">📊 ড্যাশবোর্ডে প্রবেশ করুন</button>
+          <a href="#products-section" class="btn btn-outline" style="border-color:#eab308; color:#eab308;">পণ্য দেখুন</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3 style="color:var(--gold); margin-bottom:10px;">৩ ক্যাটাগরিতে শনিবার আয়:</h3>
+        <div class="step-item"><div class="step-num">১</div><div><strong>৳৫ – ৳<span id="hC1Max">৩,০০০</span>:</strong> শনিবারে ৳<span id="hC1Pay">১৫</span> পর্যন্ত</div></div>
+        <div class="step-item"><div class="step-num">২</div><div><strong>৳৩,০০১ – ৳<span id="hC2Max">১৫,০০০</span>:</strong> শনিবারে ৳<span id="hC2Pay">৫৫</span> পর্যন্ত</div></div>
+        <div class="step-item"><div class="step-num">৩</div><div><strong>৳১৫,০০১+:</strong> শনিবারে ৳<span id="hC3Pay">১৩৫</span> পর্যন্ত</div></div>
+        <div class="step-item" style="margin-bottom:0;"><div class="step-num">✓</div><div>উত্তোলন ন্যূনতম <strong>৳<span id="heroMinWithdraw">৫০০</span></strong> | রেফার <strong><span id="hRefPct">৫</span>%</strong></div></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="products-section">
+    <div class="section-title"><h2>মার্চেন্টদের নিজস্ব পণ্য</h2></div>
+    <div class="categories">
+      <button class="cat-btn active" onclick="filterCategory('সব',this)">সব</button>
+      <button class="cat-btn" onclick="filterCategory('গ্রোসারি',this)">🛒 গ্রোসারি</button>
+      <button class="cat-btn" onclick="filterCategory('ফ্যাশন',this)">👕 ফ্যাশন</button>
+      <button class="cat-btn" onclick="filterCategory('ইলেকট্রনিক্স',this)">🎧 ইলেকট্রনিক্স</button>
+      <button class="cat-btn" onclick="filterCategory('কসমেটিক্স',this)">✨ কসমেটিক্স</button>
+    </div>
+    <div class="shop-filter-bar" id="activeShopFilter"></div>
+    <div class="product-grid" id="productGrid"><p style="padding:16px;">লোড হচ্ছে...</p></div>
+    <section id="merchants-section" style="margin-top:34px;">
+      <div class="section-title"><h2>মার্চেন্ট সুপারশপ (পণ্য দেখতে দোকানে ক্লিক করুন)</h2><button class="btn btn-outline" onclick="openModal('sellerModal')">বিক্রেতা হোন</button></div>
+      <div class="merchant-grid" id="publicMerchantGrid"></div>
+    </section>
+  </main>
+  <footer>© ২০২৬ চলো কিনি এক ঠিকানায় | <a href="#dashboard" style="color:var(--gold);">ড্যাশবোর্ড</a> | <a href="#admin" style="color:var(--gold);">অ্যাডমিন</a></footer>
+</div>
+
+  <div id="dashboardView">
+  <div class="panel-topbar">
+    <div class="panel-brand">
+      <img src="logo.png" alt="লোগো" onerror="this.style.display='none';">
+      <div><strong style="color:var(--gold);"><svg class="bd-flag" width="18" height="11" viewBox="0 0 22 14"><rect width="22" height="14" fill="#006a4e"/><circle cx="10" cy="7" r="4.2" fill="#f42a41"/></svg>চলো কিনি এক ঠিকানায়</strong><br><small style="color:#cbd5e1;" id="dashHeaderRole">সদস্য ড্যাশবোর্ড</small></div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <a href="#" class="btn btn-gold btn-sm">🛒 শপিং সাইট</a>
+      <button class="btn btn-navy btn-sm" onclick="loadMemberDashboard()">🔄 রিফ্রেশ</button>
+      <button class="btn btn-red btn-sm" onclick="logoutUser()">লগআউট</button>
+    </div>
+  </div>
+  <div class="panel-layout">
+    <aside class="panel-sidebar">
+      <button class="panel-nav-btn active" id="dnav-overview" onclick="switchDashTab('overview',this)">📊 ড্যাশবোর্ড</button>
+      <button class="panel-nav-btn" id="dnav-register" onclick="switchDashTab('register',this)">➕ নতুন রেজিস্ট্রেশন</button>
+      <button class="panel-nav-btn" id="dnav-addprod" style="display:none;" onclick="switchDashTab('addprod',this)">🛍️ পণ্য আপলোড (ক্যামেরা)</button>
+      <button class="panel-nav-btn" id="dnav-recharge" onclick="switchDashTab('recharge',this)">🎫 রিচার্জ ও স্টেটমেন্ট</button>
+      <button class="panel-nav-btn" id="dnav-withdraw" onclick="switchDashTab('withdraw',this)">💸 উইথড্র ও স্টেটমেন্ট</button>
+      <button class="panel-nav-btn" id="dnav-transactions" onclick="switchDashTab('transactions',this)">📜 সকল লেনদেন</button>
+      <button class="panel-nav-btn" id="dnav-referrals" onclick="switchDashTab('referrals',this)">🤝 রেফার ও অর্ডার</button>
+      <button class="panel-nav-btn" id="dnav-profile" onclick="switchDashTab('profile',this)">🔐 প্রোফাইল ও পাসওয়ার্ড</button>
+    </aside>
+    <main class="panel-main">
+      <div id="dtab-overview" class="dash-tab">
+        <div class="panel-box" style="background:linear-gradient(125deg,var(--navy-dark),var(--navy)); color:#fff;">
+          <h2 style="color:var(--gold);" id="dashWelcomeName">স্বাগতম!</h2>
+          <p style="font-size:13px; color:#cbd5e1;" id="dashWelcomeMeta"></p>
+          <p style="font-size:13px; color:var(--gold); margin-top:4px;">ক্যাটাগরি: <strong id="dashCategoryLabel">—</strong></p>
+        </div>
+        <div class="stat-cards">
+          <div class="stat-card"><small>মোট রিচার্জ</small><h3>৳ <span id="dTotalRecharge">০</span></h3></div>
+          <div class="stat-card gold-top"><small>বর্তমান লিমিট (২.৫x)</small><h3>৳ <span id="dLimitBalance">০</span></h3></div>
+          <div class="stat-card green-top"><small>মেইন ওয়ালেট</small><h3>৳ <span id="dMainWallet">০</span></h3></div>
+          <div class="stat-card"><small>রেফারেল আয় (<span id="dRefPct">৫</span>%)</small><h3>৳ <span id="dRefEarned">০</span></h3></div>
+          <div class="stat-card gold-top"><small>মোট উত্তোলন</small><h3>৳ <span id="dTotalWithdrawn">০</span></h3></div>
+        </div>
+        <div class="panel-box" style="border-left:5px solid var(--gold);">
+          <h3 style="color:var(--navy);">🤝 আপনার রেফারেল কোড ও লিংক (<span id="dRefPct2">৫</span>% বোনাস)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <span style="background:var(--navy); color:var(--gold); padding:6px 12px; border-radius:8px; font-weight:700;" id="dMyRefCode">—</span>
+            <input type="text" id="dMyRefLink" readonly style="flex:1; min-width:180px; padding:7px; border:1px solid var(--border); border-radius:8px;">
+            <button class="btn btn-navy" onclick="copyDashRefLink()">📋 কপি</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dtab-register" class="dash-tab" style="display:none;">
+        <div class="panel-box" style="max-width:520px;">
+          <h2 style="color:var(--navy); margin-bottom:6px;">➕ নতুন ক্রেতা রেজিস্ট্রেশন</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">আপনার রেফারে (<strong id="dRegRefBadge"></strong>) নতুন অ্যাকাউন্ট খুলুন:</p>
+          <div class="form-group"><label>ক্রেতার পূর্ণ নাম *</label><input type="text" id="dRegName" placeholder="নাম লিখুন"></div>
+          <div class="form-group"><label>মোবাইল নম্বর * (১১ সংখ্যা)</label><input type="text" id="dRegPhone" placeholder="০১৭XXXXXXXX"></div>
+          <div class="form-group"><label>ইমেইল (ফর্মালিটি / ঐচ্ছিক)</label><input type="email" id="dRegEmail" placeholder="example@gmail.com"></div>
+          <div class="form-group"><label>রেফার কোড</label><input type="text" id="dRegRefCode" readonly style="background:#f8fafc; font-weight:700;"></div>
+          <div class="form-group"><label>পাসওয়ার্ড * (কমপক্ষে ৬ অক্ষর)</label><input type="text" id="dRegPass" placeholder="123456"></div>
+          <button class="btn btn-gold" id="dRegBtn" style="width:100%; justify-content:center;" onclick="dashRegisterCustomer()">✅ অ্যাকাউন্ট তৈরি করুন</button>
+        </div>
+      </div>
+
+      <div id="dtab-addprod" class="dash-tab" style="display:none;">
+        <div class="panel-box" style="max-width:540px;">
+          <h2 style="color:var(--navy); margin-bottom:8px;">🛍️ মার্চেন্টের নিজস্ব পণ্য আপলোড</h2>
+          <div class="form-group"><label>পণ্যের নাম *</label><input type="text" id="dmProdTitle" placeholder="যেমন: খাঁটি মধু"></div>
+          <div class="form-group"><label>ক্যাটাগরি</label><select id="dmProdCat"><option>গ্রোসারি</option><option>ফ্যাশন</option><option>ইলেকট্রনিক্স</option><option>কসমেটিক্স</option></select></div>
+          <div class="form-group"><label>দোকানের নাম (সাইটের দোকান নামের সাথে মিল রাখুন)</label><input type="text" id="dmProdShop" placeholder="যেমন: টাইগার টেলিকম"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group"><label>বিক্রয় মূল্য (৳) *</label><input type="number" id="dmProdPrice" placeholder="৫০০"></div>
+            <div class="form-group"><label>কার্ড বোনাস (৳)</label><input type="number" id="dmProdBonus" value="50"></div>
+          </div>
+          <div class="form-group"><label>পণ্যের ছবি (📷 ক্যামেরা / গ্যালারি)</label>
+            <input type="hidden" id="dmProdImg">
+            <div class="cam-row">
+              <label class="btn btn-navy btn-sm">📷 ক্যামেরা<input type="file" accept="image/*" capture="environment" hidden onchange="pickPhoto(this,'dmProdImg','dmProdPrev')"></label>
+              <label class="btn btn-outline btn-sm">🖼️ গ্যালারি<input type="file" accept="image/*" hidden onchange="pickPhoto(this,'dmProdImg','dmProdPrev')"></label>
+              <img id="dmProdPrev" class="thumb-prev">
+            </div>
+          </div>
+          <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="merchantAddOwnProduct()">✅ পণ্য প্রকাশ করুন</button>
+        </div>
+      </div>
+
+      <div id="dtab-recharge" class="dash-tab" style="display:none;">
+        <div class="panel-box">
+          <h2 style="color:var(--navy); margin-bottom:10px;">🎫 রিচার্জ কার্ড ব্যবহার করুন</h2>
+          <div class="recharge-box"><div style="display:flex; gap:8px; flex-wrap:wrap;"><input type="text" id="dashCardInput" placeholder="কার্ড কোড (যেমন: CARD-1000)" style="flex:1; min-width:180px; padding:9px; border:1.5px solid var(--navy); border-radius:8px;"><button class="btn btn-navy" onclick="dashRedeemCard()">⚡ রিচার্জ করুন</button></div></div>
+          <h3 style="color:var(--navy);">📋 রিচার্জ স্টেটমেন্ট</h3>
+          <table><thead><tr><th>তারিখ</th><th>কার্ড কোড</th><th>মার্চেন্ট</th><th>মূল্য</th><th>লিমিট (২.৫x)</th><th>অবস্থা</th></tr></thead><tbody id="dashRechargeTable"></tbody></table>
+        </div>
+      </div>
+
+      <div id="dtab-withdraw" class="dash-tab" style="display:none;">
+        <div class="panel-box">
+          <h2 style="color:var(--navy); margin-bottom:6px;">💸 মেইন ওয়ালেট থেকে উইথড্র</h2>
+          <p id="dashWithdrawStatusMsg" style="font-size:13px; font-weight:600; margin-bottom:10px;"></p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px;">
+            <div class="form-group"><label>মাধ্যম</label><select id="dWMethod"><option>বিকাশ (bKash)</option><option>নগদ (Nagad)</option><option>রকেট (Rocket)</option></select></div>
+            <div class="form-group"><label>পরিমাণ (৳)</label><input type="number" id="dWAmount" placeholder="৫০০"></div>
+            <div class="form-group"><label>নম্বর</label><input type="text" id="dWPhone" placeholder="০১৭XXXXXXXX"></div>
+          </div>
+          <button class="btn btn-gold" id="dWBtn" onclick="dashSubmitWithdraw()">💸 উইথড্র আবেদন পাঠান</button>
+          <h3 style="color:var(--navy); margin-top:18px;">📋 উইথড্র স্টেটমেন্ট</h3>
+          <table><thead><tr><th>তারিখ</th><th>মাধ্যম</th><th>নম্বর</th><th>পরিমাণ</th><th>অবস্থা</th></tr></thead><tbody id="dashWithdrawTable"></tbody></table>
+        </div>
+            </div>
+<div id="dtab-transactions" class="dash-tab" style="display:none;">
+        <div class="panel-box"><h2 style="color:var(--navy);">📜 সকল লেনদেন স্টেটমেন্ট</h2><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>পরিমাণ</th><th>বিবরণ</th></tr></thead><tbody id="dashTxTable"></tbody></table></div>
+      </div>
+
+      <div id="dtab-referrals" class="dash-tab" style="display:none;">
+        <div class="panel-box"><h2 style="color:var(--navy);">🤝 আমার রেফার করা সদস্য তালিকা</h2><table><thead><tr><th>আইডি</th><th>নাম</th><th>মোবাইল</th><th>মোট রিচার্জ</th><th>তারিখ</th></tr></thead><tbody id="dashRefListTable"></tbody></table></div>
+        <div class="panel-box"><h2 style="color:var(--navy);">📦 আমার অর্ডার ও প্রাপ্ত কার্ড</h2><table><thead><tr><th>তারিখ</th><th>অর্ডার</th><th>পণ্য</th><th>মূল্য</th><th>অবস্থা / কার্ড</th></tr></thead><tbody id="dashOrdersTable"></tbody></table></div>
+      </div>
+
+      <div id="dtab-profile" class="dash-tab" style="display:none;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px;">
+          <div class="panel-box"><h2 style="color:var(--navy); margin-bottom:10px;">👤 প্রোফাইল তথ্য</h2><div class="form-group"><label>আইডি</label><input type="text" id="dProfCode" readonly style="background:#f8fafc;"></div><div class="form-group"><label>মোবাইল নম্বর</label><input type="text" id="dProfPhone" readonly style="background:#f8fafc;"></div><div class="form-group"><label>আপনার নাম</label><input type="text" id="dProfName"></div><div class="form-group"><label>ইমেইল</label><input type="email" id="dProfEmail"></div><button class="btn btn-navy" onclick="dashUpdateProfile()">💾 সেভ করুন</button></div>
+          <div class="panel-box" style="border-left:5px solid var(--gold);"><h2 style="color:var(--navy); margin-bottom:10px;">🔐 পাসওয়ার্ড পরিবর্তন</h2><div class="form-group"><label>নতুন পাসওয়ার্ড (৬+ অক্ষর)</label><input type="password" id="dNewPass1" placeholder="******"></div><div class="form-group"><label>আবার লিখুন</label><input type="password" id="dNewPass2" placeholder="******"></div><button class="btn btn-gold" onclick="dashChangePassword()">🔑 পাসওয়ার্ড বদলান</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="adminView"></div>
+
+<div class="modal-overlay" id="authModal"><div class="modal-box">
+  <div class="modal-header"><h3>👤 লগইন বা নতুন অ্যাকাউন্ট</h3><button class="close-btn" onclick="closeModal('authModal')">&times;</button></div>
+  <div class="auth-tabs"><button class="auth-tab active" id="tabBtnLogin" onclick="switchAuthMode('login')">লগইন</button><button class="auth-tab" id="tabBtnSignup" onclick="switchAuthMode('signup')">নতুন অ্যাকাউন্ট</button><button class="auth-tab" id="tabBtnForgot" onclick="switchAuthMode('forgot')">পাসওয়ার্ড ভুলে গেছেন?</button></div>
+  <div id="signupFields" style="display:none;"><div class="form-group"><label>পূর্ণ নাম *</label><input type="text" id="authName"></div><div class="form-group"><label>মোবাইল নম্বর *</label><input type="text" id="authRegPhone" placeholder="০১৭XXXXXXXX"></div><div class="form-group"><label>ইমেইল (ঐচ্ছিক)</label><input type="email" id="authRegEmail"></div><div class="form-group"><label>রেফার কোড (M- বা CK- ঐচ্ছিক)</label><input type="text" id="authRefCode"></div></div>
+  <div id="loginFields"><div class="form-group"><label>মোবাইল নম্বর (বা অ্যাডমিন ইমেইল)</label><input type="text" id="authLoginId" placeholder="০১৭XXXXXXXX"></div></div>
+  <div id="forgotInfoBox" style="display:none; background:#fefce8; padding:10px; border-radius:8px; font-size:13px; margin-bottom:10px;">মোবাইল নম্বরের পাসওয়ার্ড ভুলে গেলে অ্যাডমিনকে জানান। ইমেইল অ্যাকাউন্ট হলে নিচে ইমেইল দিন:<input type="email" id="forgotEmailInput" placeholder="your@email.com" style="width:100%; padding:7px; margin-top:6px; border:1px solid var(--border); border-radius:6px;"></div>
+  <div class="form-group" id="authPassGroup"><label>পাসওয়ার্ড (৬+ অক্ষর)</label><input type="password" id="authPass"></div>
+  <button class="btn btn-navy" id="authSubmitBtn" style="width:100%; justify-content:center;" onclick="submitAuth()">লগইন করুন</button>
+</div></div>
+
+<div class="modal-overlay" id="resetPassModal"><div class="modal-box">
+  <div class="modal-header"><h3>🔑 নতুন পাসওয়ার্ড</h3><button class="close-btn" onclick="closeModal('resetPassModal')">&times;</button></div>
+  <div class="form-group"><label>নতুন পাসওয়ার্ড</label><input type="password" id="newResetPassword"></div>
+  <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="saveNewRecoveredPassword()">সেভ করুন</button>
+</div></div>
+
+<div class="modal-overlay" id="cartModal"><div class="modal-box">
+  <div class="modal-header"><h3>🛒 শপিং কার্ট</h3><button class="close-btn" onclick="closeModal('cartModal')">&times;</button></div>
+  <div id="cartItemsContainer"></div>
+  <div style="background:#f8fafc; padding:10px; border-radius:8px; margin-top:10px;"><div><strong>মোট:</strong> ৳ <span id="cartTotalPrice">০</span> | <strong>কার্ড পাবেন:</strong> ৳ <span id="cartTotalBonus">০</span></div></div>
+  <button class="btn btn-navy" style="width:100%; justify-content:center; margin-top:10px;" onclick="checkoutOrder()">অর্ডার কনফার্ম করুন</button>
+</div></div>
+
+<div class="modal-overlay" id="sellerModal"><div class="modal-box">
+  <div class="modal-header"><h3>🏪 মার্চেন্ট আবেদন</h3><button class="close-btn" onclick="closeModa I('sellerModal')">&times;</button></div> <div class="form-group"><label>দোকানের নাম</label><input type="text" id="mShopName"></div> <div class="form-group"><label>মালিকের নাম</label><input type="text"
+
+id="mOwnerName"></div>
+
+<div class="form-group"><label>মোবাইল
+
+নম্বর</label><input type="text"
+
+id="mPhone"></div>
+
+<div
+
+class="form-group"><label>দোকানের
+
+লোগো / ছবি ( ক্যামেরা / গ্যালারি)</
+
+label>
+
+<input type="hidden"
+
+id="mShopImgUrl">
+
+<div class="cam-row"><label
+
+class="btn btn-navy btn-sm">
+
+ক্যামেরা<input type="file" accept="image/"
+
+capture="environment" hidden onchange="pickPhoto(this,'mSh opImgUrl','mShopImgPrev')"></label><label class="btn btn-outline btn-sm"> গ্যালারি<input type="file" accept="image/" hidden onchange="pickPhoto(this,'mS hopImgUrl','mShopImgPrev')"></label><img id="mShopImgPrev" class="thumb-prev"></div> </div> <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="subm itMerchantApply()">আবেদন পাঠান</button> </div></div>
+
+<div class="toast" id="toastBox"></div>
+
+<script src="app1.js"></script> <script src="app2.js"></script> </body> </html>
